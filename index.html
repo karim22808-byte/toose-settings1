@@ -23,7 +23,6 @@
       const app = initializeApp(firebaseConfig);
       const db = getDatabase(app);
 
-      // Функция отправки в ТГ (через Cloudflare)
       async function sendTelegramAlert(key) {
           const WORKER_URL = "https://toose-notifier.karimzakianov355.workers.dev";
           try {
@@ -37,24 +36,20 @@
           }
       }
 
-      // ГЛАВНАЯ ФУНКЦИЯ ПРОВЕРКИ КЛЮЧА
       window.checkKeyInDB = async function(inputKey) {
           try {
-              // Ищем ключ строго по пути keys/ВАШ_КЛЮЧ
-              const keyRef = ref(db, 'keys/' + inputKey);
+              // ВОТ ЗДЕСЬ ИСПРАВЛЕНО: keys/keys/
+              const keyRef = ref(db, 'keys/keys/' + inputKey);
               const snapshot = await get(keyRef);
               
               if (snapshot.exists() && snapshot.val() === 'active') {
-                  // Если ключ есть и он active - сжигаем
                   await set(keyRef, 'used'); 
-                  sendTelegramAlert(inputKey); // Отправляем в ТГ
+                  sendTelegramAlert(inputKey);
                   return true;
               } else {
-                  // Если ключа нет или он уже used
                   return false;
               }
           } catch (e) {
-              // Если Firebase заблокировал доступ (Rules) - покажем ошибку
               alert("ОШИБКА СВЯЗИ С БАЗОЙ: " + e.message);
               return false;
           }
@@ -105,7 +100,6 @@
 </head>
 <body>
 
-    <!-- ЭКРАН ВВОДА КЛЮЧА -->
     <div class="container" id="auth-screen">
         <h1>Secure Data</h1>
         <div class="subtitle">⚠️ Сворачивать сайт для настройки игры можно.<br>При обновлении (F5) ключ сгорит.</div>
@@ -115,7 +109,6 @@
         <div class="loading" id="loading-msg">Проверка ключа в базе...</div>
     </div>
 
-    <!-- ЭКРАН С НАСТРОЙКАМИ -->
     <div class="container hidden" id="content-screen">
         <h1 style="color: #00ff88;">Доступ разрешен</h1>
         <div class="subtitle">Конфиг Toose. Скриншоты заблокированы.</div>
@@ -160,14 +153,12 @@
         </div>
     </div>
 
-    <!-- ЭКРАН БЛОКИРОВКИ -->
     <div id="lock-screen" class="hidden">
         <h2>⛔ ДОСТУП ЗАБЛОКИРОВАН</h2>
         <p id="lock-reason">Ключ сгорел.</p>
         <button class="red-btn" onclick="location.reload()">Понятно</button>
     </div>
 
-    <!-- ЛОГИКА РАБОТЫ САЙТА -->
     <script>
         const STATE_STORAGE = "toose_secure_state";
 
@@ -188,9 +179,8 @@
 
             if (input === "") return;
 
-            // Проверка, загрузился ли скрипт Firebase вообще
             if (typeof window.checkKeyInDB !== 'function') {
-                alert("ОШИБКА: Скрипт базы данных не загрузился. Проверьте интернет или код на GitHub.");
+                alert("ОШИБКА: Скрипт базы данных не загрузился.");
                 return;
             }
 
@@ -199,7 +189,6 @@
             btn.disabled = true;
             btn.innerText = "Проверка...";
 
-            // Ждем ответа от Firebase
             const isValid = await window.checkKeyInDB(input);
 
             if (isValid) {
@@ -229,7 +218,6 @@
             }
         }
 
-        // Защита от скриншотов (размытие)
         function blurContent() {
             if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
                 document.getElementById('content-screen').classList.add('blur-protection');
@@ -261,4 +249,4 @@
         };
     </script>
 </body>
-</html>
+    </html>
