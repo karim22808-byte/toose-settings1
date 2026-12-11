@@ -4,68 +4,79 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Toose Settings [SECURE]</title>
+    
+    <!-- ПОДКЛЮЧЕНИЕ FIREBASE И ВАШИ КЛЮЧИ -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAonTaPbjrz337sJmwDatwdda0aYPefYlY",
+        authDomain: "toose-security.firebaseapp.com",
+        databaseURL: "https://toose-security-default-rtdb.firebaseio.com", // ВОТ ОНА, ССЫЛКА НА БАЗУ
+        projectId: "toose-security",
+        storageBucket: "toose-security.firebasestorage.app",
+        messagingSenderId: "65369343729",
+        appId: "1:65369343729:web:d9aabe57413f4252524b50"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      // Функция проверки ключа в базе
+      window.checkKeyInDB = async function(inputKey) {
+          try {
+              const keyRef = ref(db, 'keys/' + inputKey);
+              const snapshot = await get(keyRef);
+              
+              if (snapshot.exists() && snapshot.val() === 'active') {
+                  await set(keyRef, 'used'); // Сжигаем ключ
+                  return true;
+              } else {
+                  return false;
+              }
+          } catch (e) {
+              // Если ошибка, покажем её на экране (всплывающее окно)
+              alert("ОШИБКА БАЗЫ: " + e.message);
+              return false;
+          }
+      };
+    </script>
+
     <style>
         body {
-            background-color: #0a0a0a;
-            color: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            margin: 0;
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-            -webkit-touch-callout: none;
+            background-color: #0a0a0a; color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; padding: 15px; display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+            -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none;
         }
-
         .container {
-            max-width: 550px;
-            width: 100%;
-            background: #151515;
-            padding: 25px 20px;
-            border-radius: 15px;
-            box-sizing: border-box;
-            border: 1px solid #333;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            transition: filter 0.2s ease;
+            max-width: 550px; width: 100%; background: #151515; padding: 25px 20px; border-radius: 15px;
+            box-sizing: border-box; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); transition: filter 0.2s ease;
         }
-
         .hidden { display: none !important; }
-
         h1 { font-size: 22px; text-align: center; color: #00e5ff; margin-bottom: 5px; text-transform: uppercase; }
         .subtitle { text-align: center; color: #777; font-size: 14px; margin-bottom: 25px; }
-
         input[type="text"] {
-            width: 100%; padding: 15px; background: #222; border: 2px solid #333;
-            color: #00e5ff; border-radius: 10px; box-sizing: border-box;
-            font-size: 16px; text-align: center; font-weight: bold; margin-bottom: 15px; outline: none;
+            width: 100%; padding: 15px; background: #222; border: 2px solid #333; color: #00e5ff; border-radius: 10px;
+            box-sizing: border-box; font-size: 16px; text-align: center; font-weight: bold; margin-bottom: 15px; outline: none; text-transform: uppercase;
         }
         input[type="text"]:focus { border-color: #00e5ff; }
-
         button {
-            width: 100%; padding: 15px; background: #00e5ff; color: #000;
-            border: none; border-radius: 10px; font-weight: 900; font-size: 16px;
-            cursor: pointer; text-transform: uppercase;
+            width: 100%; padding: 15px; background: #00e5ff; color: #000; border: none; border-radius: 10px;
+            font-weight: 900; font-size: 16px; cursor: pointer; text-transform: uppercase;
         }
         button:active { background: #00b8cc; }
-
         .error { color: #ff4444; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
-
-        /* Стили для контента, который подгрузится из JS */
+        .loading { color: #ffaa00; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
+        
         .setting-card { background: #1c1c1c; border-radius: 10px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #00e5ff; }
         .setting-title { color: #00e5ff; font-weight: bold; font-size: 14px; margin-bottom: 8px; text-transform: uppercase; }
         .setting-text { font-size: 14px; line-height: 1.6; color: #ccc; }
         .setting-text b { color: #fff; }
-
         .blur-protection { filter: blur(20px) grayscale(100%); pointer-events: none; }
         
         #lock-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(10, 10, 10, 0.98);
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 10, 10, 0.98);
             display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center;
             padding: 20px; z-index: 9999; box-sizing: border-box;
         }
@@ -76,20 +87,49 @@
 </head>
 <body>
 
+    <!-- ЭКРАН ВВОДА КЛЮЧА -->
     <div class="container" id="auth-screen">
         <h1>Secure Data</h1>
         <div class="subtitle">⚠️ Сворачивать сайт для настройки игры можно.<br>При обновлении (F5) ключ сгорит.</div>
-        <input type="text" id="key-input" placeholder="Введите ключ" autocomplete="off">
-        <button onclick="activateKey()">Разблокировать</button>
-        <div class="error" id="error-msg">Неверный ключ!</div>
+        <input type="text" id="key-input" placeholder="TOOSE-XXXX-YYYY" autocomplete="off">
+        <button id="btn-activate" onclick="startVerification()">Разблокировать</button>
+        <div class="error" id="error-msg">Неверный ключ или он уже сгорел!</div>
+        <div class="loading" id="loading-msg">Проверка ключа в базе данных...</div>
     </div>
 
+    <!-- ЭКРАН С НАСТРОЙКАМИ -->
     <div class="container hidden" id="content-screen">
         <h1 style="color: #00ff88;">Доступ разрешен</h1>
         <div class="subtitle">Настройки Toose. Скриншоты заблокированы.</div>
-        <div id="dynamic-content"></div> <!-- Сюда загрузится текст -->
+        <div id="dynamic-content">
+            <div class="setting-card">
+                <div class="setting-title">🖱️ Чувствительность</div>
+                <div class="setting-text">
+                    <b>DPI:</b> 800<br><b>X/Y:</b> 8.0% / 8.0%<br><b>ADS:</b> 45.0%<br><b>Scope:</b> 48.7%<br><b>eDPI:</b> 64
+                </div>
+            </div>
+            <div class="setting-card">
+                <div class="setting-title">⌨️ Бинды (Клавиши)</div>
+                <div class="setting-text">
+                    <b>Стена:</b> Q<br><b>Пол:</b> L-Alt<br><b>Лестница:</b> C<br><b>Крыша:</b> T<br><b>Ловушка:</b> ~<br><b>Редакт:</b> F<br><b>Вращать:</b> R<br><b>Прыжок:</b> Space<br><b>Присед:</b> L-Ctrl
+                </div>
+            </div>
+            <div class="setting-card">
+                <div class="setting-title">⚙️ Строительство</div>
+                <div class="setting-text">
+                    <b>Turbo Building:</b> Вкл.<br><b>Confirm Edit on Release:</b> Выкл. (макрос)<br><b>Disable Pre-Edit:</b> Вкл.
+                </div>
+            </div>
+            <div class="setting-card">
+                <div class="setting-title">🖥️ Графика и Девайсы</div>
+                <div class="setting-text">
+                    <b>Разрешение:</b> 1920x1080<br><b>Лимит FPS:</b> 360<br><b>Сглаживание/Тени:</b> Выкл.<br><b>Мышь:</b> Pulsar X2 Mini<br><b>Клава:</b> SteelSeries Apex Pro TKL
+                </div>
+            </div>
+        </div>
     </div>
 
+    <!-- ЭКРАН БЛОКИРОВКИ -->
     <div id="lock-screen" class="hidden">
         <h2>⛔ ДОСТУП ЗАБЛОКИРОВАН</h2>
         <p id="lock-reason">Ключ сгорел.</p>
@@ -97,47 +137,7 @@
     </div>
 
     <script>
-        // --- ХЭШ КЛЮЧА ---
-        // В коде спрятан не сам ключ, а его SHA-256 хэш.
-        // Если вы захотите поменять ключ, вам нужно будет сгенерировать новый хэш (инструкция ниже).
-        const HASHED_KEY = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"; // Хэш для TOOSE-VIP-777
         const STATE_STORAGE = "toose_secure_state";
-
-        // Скрытый текст настроек (он появится только после ввода ключа)
-        const SECRET_HTML = `
-        <div class="setting-card">
-            <div class="setting-title">🖱️ Чувствительность</div>
-            <div class="setting-text">
-                <b>DPI:</b> 800<br><b>X/Y:</b> 8.0% / 8.0%<br><b>ADS:</b> 45.0%<br><b>Scope:</b> 48.7%<br><b>eDPI:</b> 64
-            </div>
-        </div>
-        <div class="setting-card">
-            <div class="setting-title">⌨️ Бинды (Клавиши)</div>
-            <div class="setting-text">
-                <b>Стена:</b> Q<br><b>Пол:</b> L-Alt<br><b>Лестница:</b> C<br><b>Крыша:</b> T<br><b>Ловушка:</b> ~<br><b>Редакт:</b> F<br><b>Вращать:</b> R<br><b>Прыжок:</b> Space<br><b>Присед:</b> L-Ctrl
-            </div>
-        </div>
-        <div class="setting-card">
-            <div class="setting-title">⚙️ Строительство</div>
-            <div class="setting-text">
-                <b>Turbo Building:</b> Вкл.<br><b>Confirm Edit on Release:</b> Выкл. (макрос)<br><b>Disable Pre-Edit:</b> Вкл.
-            </div>
-        </div>
-        <div class="setting-card">
-            <div class="setting-title">🖥️ Графика и Девайсы</div>
-            <div class="setting-text">
-                <b>Разрешение:</b> 1920x1080<br><b>Лимит FPS:</b> 360<br><b>Сглаживание/Тени:</b> Выкл.<br><b>Мышь:</b> Pulsar X2 Mini<br><b>Клава:</b> SteelSeries Apex Pro TKL
-            </div>
-        </div>
-        `;
-
-        // Функция для шифрования введенного текста в SHA-256
-        async function hashString(string) {
-            const utf8 = new TextEncoder().encode(string);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', utf8);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        }
 
         window.onload = function() {
             let state = localStorage.getItem(STATE_STORAGE);
@@ -148,28 +148,31 @@
             }
         };
 
-        async function activateKey() {
-            const input = document.getElementById('key-input').value.trim();
+        async function startVerification() {
+            const input = document.getElementById('key-input').value.trim().toUpperCase();
             const errorMsg = document.getElementById('error-msg');
-            
-            if (localStorage.getItem(STATE_STORAGE) === 'burned') {
-                showLockScreen("Это устройство заблокировано.");
-                return;
-            }
+            const loadingMsg = document.getElementById('loading-msg');
+            const btn = document.getElementById('btn-activate');
 
-            // Шифруем то, что ввел пользователь, и сравниваем с секретным хэшем
-            const inputHash = await hashString(input);
+            if (input === "") return;
 
-            if (inputHash === HASHED_KEY) {
+            errorMsg.style.display = 'none';
+            loadingMsg.style.display = 'block';
+            btn.disabled = true;
+            btn.innerText = "Проверка...";
+
+            // Ждем ответа от Firebase
+            const isValid = await window.checkKeyInDB(input);
+
+            if (isValid) {
                 localStorage.setItem(STATE_STORAGE, 'viewing');
-                
-                // Подгружаем скрытый HTML
-                document.getElementById('dynamic-content').innerHTML = SECRET_HTML;
-                
                 document.getElementById('auth-screen').classList.add('hidden');
                 document.getElementById('content-screen').classList.remove('hidden');
             } else {
                 errorMsg.style.display = 'block';
+                loadingMsg.style.display = 'none';
+                btn.disabled = false;
+                btn.innerText = "Разблокировать";
             }
         }
 
@@ -219,4 +222,4 @@
         };
     </script>
 </body>
-</html>
+    </html>
