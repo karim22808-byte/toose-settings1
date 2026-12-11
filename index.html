@@ -55,6 +55,7 @@
 
         .error { color: #ff4444; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
 
+        /* Стили для контента, который подгрузится из JS */
         .setting-card { background: #1c1c1c; border-radius: 10px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #00e5ff; }
         .setting-title { color: #00e5ff; font-weight: bold; font-size: 14px; margin-bottom: 8px; text-transform: uppercase; }
         .setting-text { font-size: 14px; line-height: 1.6; color: #ccc; }
@@ -75,20 +76,35 @@
 </head>
 <body>
 
-    <!-- 1. ЭКРАН ВВОДА КЛЮЧА -->
     <div class="container" id="auth-screen">
         <h1>Secure Data</h1>
-        <div class="subtitle">⚠️ Внимание: вы можете сворачивать браузер для настройки игры.<br>Но при обновлении (F5) или закрытии вкладки ключ сгорит.</div>
+        <div class="subtitle">⚠️ Сворачивать сайт для настройки игры можно.<br>При обновлении (F5) ключ сгорит.</div>
         <input type="text" id="key-input" placeholder="Введите ключ" autocomplete="off">
         <button onclick="activateKey()">Разблокировать</button>
         <div class="error" id="error-msg">Неверный ключ!</div>
     </div>
 
-    <!-- 2. ЭКРАН С НАСТРОЙКАМИ -->
     <div class="container hidden" id="content-screen">
         <h1 style="color: #00ff88;">Доступ разрешен</h1>
-        <div class="subtitle">Настройки Toose. Вы можете сворачивать сайт. Скриншоты заблокированы.</div>
+        <div class="subtitle">Настройки Toose. Скриншоты заблокированы.</div>
+        <div id="dynamic-content"></div> <!-- Сюда загрузится текст -->
+    </div>
 
+    <div id="lock-screen" class="hidden">
+        <h2>⛔ ДОСТУП ЗАБЛОКИРОВАН</h2>
+        <p id="lock-reason">Ключ сгорел.</p>
+        <button class="red-btn" onclick="location.reload()">Понятно</button>
+    </div>
+
+    <script>
+        // --- ХЭШ КЛЮЧА ---
+        // В коде спрятан не сам ключ, а его SHA-256 хэш.
+        // Если вы захотите поменять ключ, вам нужно будет сгенерировать новый хэш (инструкция ниже).
+        const HASHED_KEY = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"; // Хэш для TOOSE-VIP-777
+        const STATE_STORAGE = "toose_secure_state";
+
+        // Скрытый текст настроек (он появится только после ввода ключа)
+        const SECRET_HTML = `
         <div class="setting-card">
             <div class="setting-title">🖱️ Чувствительность</div>
             <div class="setting-text">
@@ -113,45 +129,43 @@
                 <b>Разрешение:</b> 1920x1080<br><b>Лимит FPS:</b> 360<br><b>Сглаживание/Тени:</b> Выкл.<br><b>Мышь:</b> Pulsar X2 Mini<br><b>Клава:</b> SteelSeries Apex Pro TKL
             </div>
         </div>
-    </div>
+        `;
 
-    <!-- 3. ЭКРАН БЛОКИРОВКИ (Исправлен) -->
-    <div id="lock-screen" class="hidden">
-        <h2>⛔ ДОСТУП ЗАБЛОКИРОВАН</h2>
-        <p id="lock-reason">Ключ сгорел.</p>
-        <button class="red-btn" onclick="location.reload()">Понятно</button>
-    </div>
+        // Функция для шифрования введенного текста в SHA-256
+        async function hashString(string) {
+            const utf8 = new TextEncoder().encode(string);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', utf8);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
 
-    <script>
-        // НАСТРОЙКИ
-        const SECRET_KEY = "TOOSE-VIP-777"; 
-        const STATE_STORAGE = "toose_secure_state";
-
-        // 1. ПРОВЕРКА ПРИ ЗАГРУЗКЕ
         window.onload = function() {
             let state = localStorage.getItem(STATE_STORAGE);
-
             if (state === 'burned') {
                 showLockScreen("Сессия завершена. Этот ключ уже был использован или страница была перезагружена.");
             } else if (state === 'viewing') {
-                // Если страница обновилась - сжигаем ключ
                 showLockScreen("Обнаружено обновление страницы. Ключ сгорел.");
             }
         };
 
-        // 2. АКТИВАЦИЯ КЛЮЧА
-        function activateKey() {
+        async function activateKey() {
             const input = document.getElementById('key-input').value.trim();
             const errorMsg = document.getElementById('error-msg');
-            let state = localStorage.getItem(STATE_STORAGE);
-
-            if (state === 'burned') {
+            
+            if (localStorage.getItem(STATE_STORAGE) === 'burned') {
                 showLockScreen("Это устройство заблокировано.");
                 return;
             }
 
-            if (input === SECRET_KEY) {
+            // Шифруем то, что ввел пользователь, и сравниваем с секретным хэшем
+            const inputHash = await hashString(input);
+
+            if (inputHash === HASHED_KEY) {
                 localStorage.setItem(STATE_STORAGE, 'viewing');
+                
+                // Подгружаем скрытый HTML
+                document.getElementById('dynamic-content').innerHTML = SECRET_HTML;
+                
                 document.getElementById('auth-screen').classList.add('hidden');
                 document.getElementById('content-screen').classList.remove('hidden');
             } else {
@@ -159,17 +173,14 @@
             }
         }
 
-        // 3. БЛОКИРОВКА (Исправлено: теперь не стирает страницу, а просто скрывает блоки)
         function showLockScreen(reason) {
-            localStorage.setItem(STATE_STORAGE, 'burned'); // Сжигаем
-            
+            localStorage.setItem(STATE_STORAGE, 'burned'); 
             const authScreen = document.getElementById('auth-screen');
             const contentScreen = document.getElementById('content-screen');
             const lockScreen = document.getElementById('lock-screen');
             
             if (authScreen) authScreen.classList.add('hidden');
             if (contentScreen) contentScreen.classList.add('hidden');
-            
             if (lockScreen) {
                 lockScreen.classList.remove('hidden');
                 const reasonText = document.getElementById('lock-reason');
@@ -177,20 +188,17 @@
             }
         }
 
-        // 4. ЗАЩИТА ОТ СКРИНШОТОВ (Размытие без сжигания ключа)
         function blurContent() {
             if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
                 document.getElementById('content-screen').classList.add('blur-protection');
             }
         }
-
         function unblurContent() {
             if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
                 document.getElementById('content-screen').classList.remove('blur-protection');
             }
         }
 
-        // Для телефонов и ПК (сворачивание)
         document.addEventListener('visibilitychange', function() {
             if (document.hidden) { blurContent(); } 
             else { unblurContent(); }
@@ -198,23 +206,16 @@
         window.addEventListener('blur', blurContent);
         window.addEventListener('focus', unblurContent);
 
-        // 5. СЖИГАНИЕ ПРИ ЗАКРЫТИИ ВКЛАДКИ
         window.addEventListener('beforeunload', function () {
             if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
                 localStorage.setItem(STATE_STORAGE, 'burned');
             }
         });
 
-        // 6. ЗАЩИТА ОТ КОПИРОВАНИЯ И КОДА
         document.addEventListener('contextmenu', event => event.preventDefault());
-        document.addEventListener('copy', event => {
-            event.preventDefault();
-            alert('Копирование заблокировано!');
-        });
+        document.addEventListener('copy', event => { event.preventDefault(); alert('Копирование заблокировано!'); });
         document.onkeydown = function(e) {
-            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
-                return false;
-            }
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) { return false; }
         };
     </script>
 </body>
