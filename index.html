@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Toose Settings [SECURE]</title>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .container {
+            max-width: 550px;
+            width: 100%;
+            background: #151515;
+            padding: 25px 20px;
+            border-radius: 15px;
+            box-sizing: border-box;
+            border: 1px solid #333;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: filter 0.2s ease; /* Плавное размытие */
+        }
+
+        .hidden { display: none !important; }
+
+        h1 { font-size: 22px; text-align: center; color: #00e5ff; margin-bottom: 5px; text-transform: uppercase; }
+        .subtitle { text-align: center; color: #777; font-size: 14px; margin-bottom: 25px; }
+
+        input[type="text"] {
+            width: 100%; padding: 15px; background: #222; border: 2px solid #333;
+            color: #00e5ff; border-radius: 10px; box-sizing: border-box;
+            font-size: 16px; text-align: center; font-weight: bold; margin-bottom: 15px; outline: none;
+        }
+        input[type="text"]:focus { border-color: #00e5ff; }
+
+        button {
+            width: 100%; padding: 15px; background: #00e5ff; color: #000;
+            border: none; border-radius: 10px; font-weight: 900; font-size: 16px;
+            cursor: pointer; text-transform: uppercase;
+        }
+        button:active { background: #00b8cc; }
+
+        .error { color: #ff4444; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
+
+        .setting-card { background: #1c1c1c; border-radius: 10px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #00e5ff; }
+        .setting-title { color: #00e5ff; font-weight: bold; font-size: 14px; margin-bottom: 8px; text-transform: uppercase; }
+        .setting-text { font-size: 14px; line-height: 1.6; color: #ccc; }
+        .setting-text b { color: #fff; }
+
+        /* Стиль для размытия при скриншоте */
+        .blur-protection { filter: blur(20px) grayscale(100%); pointer-events: none; }
+        
+        #lock-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 10, 0.98);
+            display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center;
+            padding: 20px; z-index: 9999; box-sizing: border-box;
+        }
+        #lock-screen h2 { color: #ff4444; font-size: 28px; margin-bottom: 10px; }
+        #lock-screen p { color: #aaa; font-size: 16px; margin-bottom: 30px; max-width: 400px; line-height: 1.5; }
+        #lock-screen .red-btn { background: #ff4444; color: #fff; max-width: 250px; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="auth-screen">
+        <h1>Secure Data</h1>
+        <div class="subtitle">⚠️ Внимание: вы можете сворачивать браузер, чтобы выставить настройки.<br>Но при обновлении страницы (F5) ключ сгорит.</div>
+        <input type="text" id="key-input" placeholder="TOOSE-VIP-777" autocomplete="off">
+        <button onclick="activateKey()">Разблокировать</button>
+        <div class="error" id="error-msg">Неверный ключ!</div>
+    </div>
+
+    <div class="container hidden" id="content-screen">
+        <h1 style="color: #00ff88;">Доступ разрешен</h1>
+        <div class="subtitle">Настройки Toose. Вы можете сворачивать сайт. Скриншоты заблокированы.</div>
+
+        <div class="setting-card">
+            <div class="setting-title">🖱️ Чувствительность</div>
+            <div class="setting-text">
+                <b>DPI:</b> 800<br><b>X/Y:</b> 8.0% / 8.0%<br><b>ADS:</b> 45.0%<br><b>Scope:</b> 48.7%<br><b>eDPI:</b> 64
+            </div>
+        </div>
+        <div class="setting-card">
+            <div class="setting-title">⌨️ Бинды (Клавиши)</div>
+            <div class="setting-text">
+                <b>Стена:</b> Q<br><b>Пол:</b> L-Alt<br><b>Лестница:</b> C<br><b>Крыша:</b> T<br><b>Ловушка:</b> ~<br><b>Редакт:</b> F<br><b>Вращать:</b> R<br><b>Прыжок:</b> Space<br><b>Присед:</b> L-Ctrl
+            </div>
+        </div>
+        <div class="setting-card">
+            <div class="setting-title">⚙️ Строительство</div>
+            <div class="setting-text">
+                <b>Turbo Building:</b> Вкл.<br><b>Confirm Edit on Release:</b> Выкл. (макрос)<br><b>Disable Pre-Edit:</b> Вкл.
+            </div>
+        </div>
+        <div class="setting-card">
+            <div class="setting-title">🖥️ Графика и Девайсы</div>
+            <div class="setting-text">
+                <b>Разрешение:</b> 1920x1080<br><b>Лимит FPS:</b> 360<br><b>Сглаживание/Тени:</b> Выкл.<br><b>Мышь:</b> Pulsar X2 Mini<br><b>Клава:</b> SteelSeries Apex Pro TKL
+            </div>
+        </div>
+    </div>
+
+    <div id="lock-screen" class="hidden">
+        <h2>⛔ ДОСТУП ЗАБЛОКИРОВАН</h2>
+        <p id="lock-reason">Ключ сгорел.</p>
+        <button class="red-btn" onclick="location.reload()">Понятно</button>
+    </div>
+
+    <script>
+        const SECRET_KEY = "TOOSE-VIP-777"; 
+        const STATE_STORAGE = "toose_secure_state";
+
+        // 1. ПРОВЕРКА ПРИ ЗАГРУЗКЕ (Здесь ключ сгорает при обновлении страницы)
+        window.onload = function() {
+            let state = localStorage.getItem(STATE_STORAGE);
+
+            if (state === 'burned') {
+                showLockScreen("Сессия завершена. Этот ключ уже был использован или страница была перезагружена.");
+            } else if (state === 'viewing') {
+                // Если страница обновилась (F5), статус был 'viewing' - значит ключ сгорает.
+                showLockScreen("Обнаружено обновление страницы. Ключ сгорел.");
+            }
+        };
+
+        // 2. АКТИВАЦИЯ КЛЮЧА
+        function activateKey() {
+            const input = document.getElementById('key-input').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+            let state = localStorage.getItem(STATE_STORAGE);
+
+            if (state === 'burned') {
+                showLockScreen("Это устройство заблокировано.");
+                return;
+            }
+
+            if (input === SECRET_KEY) {
+                localStorage.setItem(STATE_STORAGE, 'viewing');
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('content-screen').classList.remove('hidden');
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        // 3. БЛОКИРОВКА
+        function showLockScreen(reason) {
+            localStorage.setItem(STATE_STORAGE, 'burned'); // Сжигаем навсегда
+            document.body.innerHTML = ''; 
+            document.getElementById('lock-screen').classList.remove('hidden');
+            document.getElementById('lock-reason').innerText = reason;
+        }
+
+        // 4. ЗАЩИТА ОТ СКРИНШОТОВ (БЕЗ БЛОКИРОВКИ)
+        // Когда вы сворачиваете браузер, контент размывается. 
+        // Вы можете спокойно идти в игру, а когда вернетесь - текст снова станет четким.
+        
+        function blurContent() {
+            if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
+                document.getElementById('content-screen').classList.add('blur-protection');
+            }
+        }
+
+        function unblurContent() {
+            if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
+                document.getElementById('content-screen').classList.remove('blur-protection');
+            }
+        }
+
+        // Для телефонов (сворачивание приложения)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) { blurContent(); } 
+            else { unblurContent(); }
+        });
+
+        // Для ПК (клик по другому окну, Alt+Tab)
+        window.addEventListener('blur', blurContent);
+        window.addEventListener('focus', unblurContent);
+
+        // 5. СЖИГАНИЕ ПРИ ЗАКРЫТИИ ВКЛАДКИ
+        window.addEventListener('beforeunload', function (e) {
+            if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
+                localStorage.setItem(STATE_STORAGE, 'burned');
+            }
+        });
+
+        // 6. ЗАЩИТА ОТ КОПИРОВАНИЯ И КОДА
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener('copy', event => {
+            event.preventDefault();
+            alert('Копирование заблокировано!');
+        });
+        document.onkeydown = function(e) {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+                return false;
+            }
+        };
+    </script>
+</body>
+                  </html>
