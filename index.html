@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Toose Settings [SECURE]</title>
     
-    <!-- ПОДКЛЮЧЕНИЕ FIREBASE И TELEGRAM -->
+    <!-- ПОДКЛЮЧЕНИЕ FIREBASE И ОТПРАВКА УВЕДОМЛЕНИЙ ЧЕРЕЗ CLOUDFLARE -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
       import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
+      // Твои настройки Firebase
       const firebaseConfig = {
         apiKey: "AIzaSyAonTaPbjrz337sJmwDatwdda0aYPefYlY",
         authDomain: "toose-security.firebaseapp.com",
@@ -23,28 +24,38 @@
       const app = initializeApp(firebaseConfig);
       const db = getDatabase(app);
 
-      // ==========================================
-      // ВОТ СЮДА ВСТАВЬ НОВЫЙ ТОКЕН И СВОЙ ID
-      const TG_TOKEN = "9047266981:AAHFokuFQxQTrn-2CSNdRRHyDKaezsVM3DM";
-      const TG_CHAT_ID = "9047266981";
-      // ==========================================
-
+      // --- ФУНКЦИЯ ОТПРАВКИ В TELEGRAM (ЧЕРЕЗ CLOUDFLARE WORKER) ---
+      // Здесь нет токенов, только ссылка на твой защищенный сервер
       async function sendTelegramAlert(key) {
-          const time = new Date().toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
-          const message = `🔔 Активация ключа!\n\n🔑 Ключ: ${key}\n⏰ Время: ${time}`;
-          const url = `https://api.telegram.org/bot${TG_TOKEN}/sendMessage?chat_id=${TG_CHAT_ID}&text=${encodeURIComponent(message)}`;
-          try { await fetch(url); } catch (e) { console.error("Ошибка ТГ", e); }
+          const WORKER_URL = "https://toose-notifier.karimzakianov355.workers.dev";
+          
+          try {
+              await fetch(WORKER_URL, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ key: key })
+              });
+          } catch (e) {
+              console.error("Ошибка отправки в Telegram", e);
+          }
       }
 
+      // --- ФУНКЦИЯ ПРОВЕРКИ КЛЮЧА В FIREBASE ---
       window.checkKeyInDB = async function(inputKey) {
           try {
               const keyRef = ref(db, 'keys/' + inputKey);
               const snapshot = await get(keyRef);
+              
               if (snapshot.exists() && snapshot.val() === 'active') {
-                  await set(keyRef, 'used');
+                  // Ключ верный, сжигаем его
+                  await set(keyRef, 'used'); 
+                  
+                  // Отправляем уведомление в ТГ
                   sendTelegramAlert(inputKey); 
+                  
                   return true;
               } else {
+                  // Ключа нет или он уже сгорел
                   return false;
               }
           } catch (e) {
@@ -80,10 +91,13 @@
         .error { color: #ff4444; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
         .loading { color: #ffaa00; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
         
+        /* Карточки с настройками */
         .setting-card { background: #1c1c1c; border-radius: 10px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #00e5ff; }
         .setting-title { color: #00e5ff; font-weight: bold; font-size: 14px; margin-bottom: 8px; text-transform: uppercase; }
         .setting-text { font-size: 14px; line-height: 1.6; color: #ccc; }
         .setting-text b { color: #fff; }
+        
+        /* Защита от скриншотов */
         .blur-protection { filter: blur(20px) grayscale(100%); pointer-events: none; }
         
         #lock-screen {
@@ -98,6 +112,7 @@
 </head>
 <body>
 
+    <!-- ЭКРАН ВВОДА КЛЮЧА -->
     <div class="container" id="auth-screen">
         <h1>Secure Data</h1>
         <div class="subtitle">⚠️ Сворачивать сайт для настройки игры можно.<br>При обновлении (F5) ключ сгорит.</div>
@@ -107,41 +122,53 @@
         <div class="loading" id="loading-msg">Проверка ключа в базе данных...</div>
     </div>
 
+    <!-- ЭКРАН С НАСТРОЙКАМИ -->
     <div class="container hidden" id="content-screen">
         <h1 style="color: #00ff88;">Доступ разрешен</h1>
         <div class="subtitle">Конфиг Toose. Скриншоты заблокированы.</div>
         
         <div id="dynamic-content">
+            <!-- Чувствительность -->
             <div class="setting-card">
                 <div class="setting-title">🖱️ Чувствительность (Sensitivity)</div>
                 <div class="setting-text">
                     <b>DPI:</b> 800<br><b>X-ось / Y-ось:</b> 8.0% / 8.0%<br><b>Чувствительность прицеливания (ADS):</b> 45.0%<br><b>Чувствительность в оптике (Scope):</b> 48.7%<br><b>eDPI:</b> 64
                 </div>
             </div>
+
+            <!-- Бинды -->
             <div class="setting-card">
                 <div class="setting-title">⌨️ Бинды (Клавиши)</div>
                 <div class="setting-text">
                     <b>Стена (Wall):</b> Q<br><b>Пол (Floor):</b> L-Alt<br><b>Лестница (Stairs):</b> C<br><b>Крыша (Roof):</b> T<br><b>Ловушка (Trap):</b> ~<br><b>Редактировать (Edit):</b> F<br><b>Вращать (Rotate):</b> R<br><b>Прыжок (Jump):</b> Space<br><b>Присед (Crouch):</b> L-Ctrl
                 </div>
             </div>
+
+            <!-- Строительство -->
             <div class="setting-card">
                 <div class="setting-title">⚙️ Настройки строительства</div>
                 <div class="setting-text">
                     <b>Turbo Building:</b> Вкл.<br><b>Confirm Edit on Release:</b> Выкл. (макрос)<br><b>Disable Pre-Edit:</b> Вкл.
                 </div>
             </div>
+
+            <!-- Графика -->
             <div class="setting-card">
                 <div class="setting-title">🖥️ Видео и Графика (Performance Mode)</div>
                 <div class="setting-text">
                     <b>Режим рендеринга:</b> Performance Mode<br><b>Режим окна:</b> Полноэкранный<br><b>Разрешение:</b> 1920x1080<br><b>Лимит FPS:</b> 360<br><b>Масштаб HUD:</b> 80%<br><b>Яркость:</b> 100%<br><b>Режим для дальтоников:</b> Tritanope (10)
                 </div>
             </div>
+
+            <!-- Качество -->
             <div class="setting-card">
                 <div class="setting-title">⚙️ Качество графики</div>
                 <div class="setting-text">
                     <b>Сглаживание:</b> Выкл.<br><b>Тени:</b> Выкл.<br><b>Дальность прорисовки:</b> Ближняя<br><b>Текстуры:</b> Низкие<br><b>Эффекты:</b> Низкие<br><b>Постобработка:</b> Низкая
                 </div>
             </div>
+
+            <!-- Девайсы -->
             <div class="setting-card">
                 <div class="setting-title">🎧 Девайсы и Периферия</div>
                 <div class="setting-text">
@@ -151,6 +178,7 @@
         </div>
     </div>
 
+    <!-- ЭКРАН БЛОКИРОВКИ -->
     <div id="lock-screen" class="hidden">
         <h2>⛔ ДОСТУП ЗАБЛОКИРОВАН</h2>
         <p id="lock-reason">Ключ сгорел.</p>
@@ -182,6 +210,7 @@
             btn.disabled = true;
             btn.innerText = "Проверка...";
 
+            // Ждем ответа от Firebase
             const isValid = await window.checkKeyInDB(input);
 
             if (isValid) {
@@ -211,6 +240,7 @@
             }
         }
 
+        // Защита от скриншотов (размытие)
         function blurContent() {
             if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
                 document.getElementById('content-screen').classList.add('blur-protection');
@@ -229,12 +259,14 @@
         window.addEventListener('blur', blurContent);
         window.addEventListener('focus', unblurContent);
 
+        // Сжигание ключа при закрытии
         window.addEventListener('beforeunload', function () {
             if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
                 localStorage.setItem(STATE_STORAGE, 'burned');
             }
         });
 
+        // Защита от копирования и F12
         document.addEventListener('contextmenu', event => event.preventDefault());
         document.addEventListener('copy', event => { event.preventDefault(); alert('Копирование заблокировано!'); });
         document.onkeydown = function(e) {
@@ -242,4 +274,4 @@
         };
     </script>
 </body>
-                    </html>
+</html>
