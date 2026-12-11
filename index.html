@@ -31,7 +31,7 @@
             box-sizing: border-box;
             border: 1px solid #333;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            transition: filter 0.2s ease; /* Плавное размытие */
+            transition: filter 0.2s ease;
         }
 
         .hidden { display: none !important; }
@@ -60,7 +60,6 @@
         .setting-text { font-size: 14px; line-height: 1.6; color: #ccc; }
         .setting-text b { color: #fff; }
 
-        /* Стиль для размытия при скриншоте */
         .blur-protection { filter: blur(20px) grayscale(100%); pointer-events: none; }
         
         #lock-screen {
@@ -76,14 +75,16 @@
 </head>
 <body>
 
+    <!-- 1. ЭКРАН ВВОДА КЛЮЧА -->
     <div class="container" id="auth-screen">
         <h1>Secure Data</h1>
-        <div class="subtitle">⚠️ Внимание: вы можете сворачивать браузер, чтобы выставить настройки.<br>Но при обновлении страницы (F5) ключ сгорит.</div>
-        <input type="text" id="key-input" placeholder="TOOSE-VIP-777" autocomplete="off">
+        <div class="subtitle">⚠️ Внимание: вы можете сворачивать браузер для настройки игры.<br>Но при обновлении (F5) или закрытии вкладки ключ сгорит.</div>
+        <input type="text" id="key-input" placeholder="Введите ключ" autocomplete="off">
         <button onclick="activateKey()">Разблокировать</button>
         <div class="error" id="error-msg">Неверный ключ!</div>
     </div>
 
+    <!-- 2. ЭКРАН С НАСТРОЙКАМИ -->
     <div class="container hidden" id="content-screen">
         <h1 style="color: #00ff88;">Доступ разрешен</h1>
         <div class="subtitle">Настройки Toose. Вы можете сворачивать сайт. Скриншоты заблокированы.</div>
@@ -114,6 +115,7 @@
         </div>
     </div>
 
+    <!-- 3. ЭКРАН БЛОКИРОВКИ (Исправлен) -->
     <div id="lock-screen" class="hidden">
         <h2>⛔ ДОСТУП ЗАБЛОКИРОВАН</h2>
         <p id="lock-reason">Ключ сгорел.</p>
@@ -121,17 +123,18 @@
     </div>
 
     <script>
+        // НАСТРОЙКИ
         const SECRET_KEY = "TOOSE-VIP-777"; 
         const STATE_STORAGE = "toose_secure_state";
 
-        // 1. ПРОВЕРКА ПРИ ЗАГРУЗКЕ (Здесь ключ сгорает при обновлении страницы)
+        // 1. ПРОВЕРКА ПРИ ЗАГРУЗКЕ
         window.onload = function() {
             let state = localStorage.getItem(STATE_STORAGE);
 
             if (state === 'burned') {
                 showLockScreen("Сессия завершена. Этот ключ уже был использован или страница была перезагружена.");
             } else if (state === 'viewing') {
-                // Если страница обновилась (F5), статус был 'viewing' - значит ключ сгорает.
+                // Если страница обновилась - сжигаем ключ
                 showLockScreen("Обнаружено обновление страницы. Ключ сгорел.");
             }
         };
@@ -156,18 +159,25 @@
             }
         }
 
-        // 3. БЛОКИРОВКА
+        // 3. БЛОКИРОВКА (Исправлено: теперь не стирает страницу, а просто скрывает блоки)
         function showLockScreen(reason) {
-            localStorage.setItem(STATE_STORAGE, 'burned'); // Сжигаем навсегда
-            document.body.innerHTML = ''; 
-            document.getElementById('lock-screen').classList.remove('hidden');
-            document.getElementById('lock-reason').innerText = reason;
+            localStorage.setItem(STATE_STORAGE, 'burned'); // Сжигаем
+            
+            const authScreen = document.getElementById('auth-screen');
+            const contentScreen = document.getElementById('content-screen');
+            const lockScreen = document.getElementById('lock-screen');
+            
+            if (authScreen) authScreen.classList.add('hidden');
+            if (contentScreen) contentScreen.classList.add('hidden');
+            
+            if (lockScreen) {
+                lockScreen.classList.remove('hidden');
+                const reasonText = document.getElementById('lock-reason');
+                if (reasonText) reasonText.innerText = reason;
+            }
         }
 
-        // 4. ЗАЩИТА ОТ СКРИНШОТОВ (БЕЗ БЛОКИРОВКИ)
-        // Когда вы сворачиваете браузер, контент размывается. 
-        // Вы можете спокойно идти в игру, а когда вернетесь - текст снова станет четким.
-        
+        // 4. ЗАЩИТА ОТ СКРИНШОТОВ (Размытие без сжигания ключа)
         function blurContent() {
             if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
                 document.getElementById('content-screen').classList.add('blur-protection');
@@ -180,18 +190,16 @@
             }
         }
 
-        // Для телефонов (сворачивание приложения)
+        // Для телефонов и ПК (сворачивание)
         document.addEventListener('visibilitychange', function() {
             if (document.hidden) { blurContent(); } 
             else { unblurContent(); }
         });
-
-        // Для ПК (клик по другому окну, Alt+Tab)
         window.addEventListener('blur', blurContent);
         window.addEventListener('focus', unblurContent);
 
         // 5. СЖИГАНИЕ ПРИ ЗАКРЫТИИ ВКЛАДКИ
-        window.addEventListener('beforeunload', function (e) {
+        window.addEventListener('beforeunload', function () {
             if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
                 localStorage.setItem(STATE_STORAGE, 'burned');
             }
@@ -210,4 +218,4 @@
         };
     </script>
 </body>
-                  </html>
+</html>
