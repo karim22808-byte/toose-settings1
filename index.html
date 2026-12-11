@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Toose Settings [SECURE]</title>
     
-    <!-- ПОДКЛЮЧЕНИЕ FIREBASE И ВАШИ КЛЮЧИ -->
+    <!-- ПОДКЛЮЧЕНИЕ FIREBASE -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
       import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -13,7 +13,7 @@
       const firebaseConfig = {
         apiKey: "AIzaSyAonTaPbjrz337sJmwDatwdda0aYPefYlY",
         authDomain: "toose-security.firebaseapp.com",
-        databaseURL: "https://toose-security-default-rtdb.firebaseio.com", // ВОТ ОНА, ССЫЛКА НА БАЗУ
+        databaseURL: "https://toose-security-default-rtdb.firebaseio.com",
         projectId: "toose-security",
         storageBucket: "toose-security.firebasestorage.app",
         messagingSenderId: "65369343729",
@@ -23,20 +23,19 @@
       const app = initializeApp(firebaseConfig);
       const db = getDatabase(app);
 
-      // Функция проверки ключа в базе
+      // Функция проверки ключа в базе данных
       window.checkKeyInDB = async function(inputKey) {
           try {
               const keyRef = ref(db, 'keys/' + inputKey);
               const snapshot = await get(keyRef);
               
               if (snapshot.exists() && snapshot.val() === 'active') {
-                  await set(keyRef, 'used'); // Сжигаем ключ
+                  await set(keyRef, 'used'); // Сжигаем ключ в базе
                   return true;
               } else {
                   return false;
               }
           } catch (e) {
-              // Если ошибка, покажем её на экране (всплывающее окно)
               alert("ОШИБКА БАЗЫ: " + e.message);
               return false;
           }
@@ -69,10 +68,13 @@
         .error { color: #ff4444; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
         .loading { color: #ffaa00; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
         
+        /* Стили карточек с настройками */
         .setting-card { background: #1c1c1c; border-radius: 10px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #00e5ff; }
         .setting-title { color: #00e5ff; font-weight: bold; font-size: 14px; margin-bottom: 8px; text-transform: uppercase; }
         .setting-text { font-size: 14px; line-height: 1.6; color: #ccc; }
         .setting-text b { color: #fff; }
+        
+        /* Размытие при скриншоте */
         .blur-protection { filter: blur(20px) grayscale(100%); pointer-events: none; }
         
         #lock-screen {
@@ -100,32 +102,87 @@
     <!-- ЭКРАН С НАСТРОЙКАМИ -->
     <div class="container hidden" id="content-screen">
         <h1 style="color: #00ff88;">Доступ разрешен</h1>
-        <div class="subtitle">Настройки Toose. Скриншоты заблокированы.</div>
+        <div class="subtitle">Конфиг Toose. Скриншоты заблокированы.</div>
+        
         <div id="dynamic-content">
+            
+            <!-- Чувствительность -->
             <div class="setting-card">
-                <div class="setting-title">🖱️ Чувствительность</div>
+                <div class="setting-title">🖱️ Чувствительность (Sensitivity)</div>
                 <div class="setting-text">
-                    <b>DPI:</b> 800<br><b>X/Y:</b> 8.0% / 8.0%<br><b>ADS:</b> 45.0%<br><b>Scope:</b> 48.7%<br><b>eDPI:</b> 64
+                    <b>DPI:</b> 800<br>
+                    <b>X-ось / Y-ось:</b> 8.0% / 8.0%<br>
+                    <b>Чувствительность прицеливания (ADS):</b> 45.0%<br>
+                    <b>Чувствительность в оптике (Scope):</b> 48.7%<br>
+                    <b>eDPI:</b> 64
                 </div>
             </div>
+
+            <!-- Бинды -->
             <div class="setting-card">
                 <div class="setting-title">⌨️ Бинды (Клавиши)</div>
                 <div class="setting-text">
-                    <b>Стена:</b> Q<br><b>Пол:</b> L-Alt<br><b>Лестница:</b> C<br><b>Крыша:</b> T<br><b>Ловушка:</b> ~<br><b>Редакт:</b> F<br><b>Вращать:</b> R<br><b>Прыжок:</b> Space<br><b>Присед:</b> L-Ctrl
+                    <b>Стена (Wall):</b> Q<br>
+                    <b>Пол (Floor):</b> L-Alt<br>
+                    <b>Лестница (Stairs):</b> C<br>
+                    <b>Крыша (Roof):</b> T<br>
+                    <b>Ловушка (Trap):</b> ~ (Тильда)<br>
+                    <b>Редактировать (Edit):</b> F<br>
+                    <b>Вращать (Rotate):</b> R<br>
+                    <b>Прыжок (Jump):</b> Space<br>
+                    <b>Присед (Crouch):</b> L-Ctrl
                 </div>
             </div>
+
+            <!-- Строительство -->
             <div class="setting-card">
-                <div class="setting-title">⚙️ Строительство</div>
+                <div class="setting-title">⚙️ Настройки строительства</div>
                 <div class="setting-text">
-                    <b>Turbo Building:</b> Вкл.<br><b>Confirm Edit on Release:</b> Выкл. (макрос)<br><b>Disable Pre-Edit:</b> Вкл.
+                    <b>Turbo Building:</b> Вкл. (On)<br>
+                    <b>Confirm Edit on Release:</b> Выкл. (Off) — *использует макрос*<br>
+                    <b>Disable Pre-Edit:</b> Вкл. (On)
                 </div>
             </div>
+
+            <!-- Графика -->
             <div class="setting-card">
-                <div class="setting-title">🖥️ Графика и Девайсы</div>
+                <div class="setting-title">🖥️ Видео и Графика (Performance Mode)</div>
                 <div class="setting-text">
-                    <b>Разрешение:</b> 1920x1080<br><b>Лимит FPS:</b> 360<br><b>Сглаживание/Тени:</b> Выкл.<br><b>Мышь:</b> Pulsar X2 Mini<br><b>Клава:</b> SteelSeries Apex Pro TKL
+                    <b>Режим рендеринга:</b> Performance Mode<br>
+                    <b>Режим окна:</b> Полноэкранный (Fullscreen)<br>
+                    <b>Разрешение:</b> 1920x1080 (16:9)<br>
+                    <b>Лимит FPS:</b> 360 FPS<br>
+                    <b>Масштаб HUD:</b> 80%<br>
+                    <b>Яркость:</b> 100%<br>
+                    <b>Режим для дальтоников:</b> Tritanope (Сила: 10)
                 </div>
             </div>
+
+            <!-- Качество -->
+            <div class="setting-card">
+                <div class="setting-title">⚙️ Качество графики</div>
+                <div class="setting-text">
+                    <b>Сглаживание (Anti-Aliasing):</b> Выкл.<br>
+                    <b>Тени (Shadows):</b> Выкл.<br>
+                    <b>Дальность прорисовки (View Distance):</b> Ближняя (Near)<br>
+                    <b>Текстуры (Textures):</b> Низкие (Low)<br>
+                    <b>Эффекты (Effects):</b> Низкие (Low)<br>
+                    <b>Постобработка (Post Processing):</b> Низкая (Low)
+                </div>
+            </div>
+
+            <!-- Девайсы -->
+            <div class="setting-card">
+                <div class="setting-title">🎧 Девайсы и Периферия</div>
+                <div class="setting-text">
+                    <b>Мышь:</b> Pulsar X2 Mini<br>
+                    <b>Клавиатура:</b> SteelSeries Apex Pro TKL (2023)<br>
+                    <b>Монитор:</b> Acer Predator XN3 (144 Гц)<br>
+                    <b>Наушники:</b> Sennheiser Game Zero<br>
+                    <b>Коврик:</b> Xtrfy GP4 Street Blue
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -202,6 +259,7 @@
             }
         }
 
+        // Защита от переключения вкладок/приложений
         document.addEventListener('visibilitychange', function() {
             if (document.hidden) { blurContent(); } 
             else { unblurContent(); }
@@ -209,12 +267,14 @@
         window.addEventListener('blur', blurContent);
         window.addEventListener('focus', unblurContent);
 
+        // Сжигание при закрытии
         window.addEventListener('beforeunload', function () {
             if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
                 localStorage.setItem(STATE_STORAGE, 'burned');
             }
         });
 
+        // Защита от копирования и F12
         document.addEventListener('contextmenu', event => event.preventDefault());
         document.addEventListener('copy', event => { event.preventDefault(); alert('Копирование заблокировано!'); });
         document.onkeydown = function(e) {
@@ -222,4 +282,4 @@
         };
     </script>
 </body>
-    </html>
+</html>
