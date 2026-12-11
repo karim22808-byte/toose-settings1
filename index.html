@@ -38,8 +38,7 @@
 
       window.checkKeyInDB = async function(inputKey) {
           try {
-              // ВОТ ЗДЕСЬ ИСПРАВЛЕНО: keys/keys/
-              const keyRef = ref(db, 'keys/keys/' + inputKey);
+              const keyRef = ref(db, 'keys/' + inputKey);
               const snapshot = await get(keyRef);
               
               if (snapshot.exists() && snapshot.val() === 'active') {
@@ -179,11 +178,6 @@
 
             if (input === "") return;
 
-            if (typeof window.checkKeyInDB !== 'function') {
-                alert("ОШИБКА: Скрипт базы данных не загрузился.");
-                return;
-            }
-
             errorMsg.style.display = 'none';
             loadingMsg.style.display = 'block';
             btn.disabled = true;
@@ -249,4 +243,4 @@
         };
     </script>
 </body>
-    </html>
+</html>
