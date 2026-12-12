@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Secure Access | Premium</title>
     
-    <!-- ========================================== -->
-    <!-- ПОДКЛЮЧЕНИЕ FIREBASE И ОТПРАВКА В TELEGRAM -->
-    <!-- ========================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -33,9 +30,7 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ key: key })
                 });
-            } catch (e) {
-                console.log("Ошибка ТГ: ", e);
-            }
+            } catch (e) {}
         }
 
         window.checkKeyInDB = async function(inputKey) {
@@ -58,7 +53,6 @@
     </script>
 
     <style>
-        /* ================= ПЕРЕМЕННЫЕ И БАЗА ================= */
         :root {
             --bg: #0a0a0a;
             --card: #151515;
@@ -278,10 +272,14 @@
             margin-bottom: 10px;
             box-sizing: border-box;
             transition: 0.2s;
+            border: none;
+            cursor: pointer;
         }
 
         .dl-btn:active { transform: scale(0.98); }
         .dl-btn::after { content: '↓'; font-size: 20px; font-weight: bold; }
+        
+        .dl-btn-purple { background: var(--purple); color: #fff; }
 
         .code {
             background: #000;
@@ -349,7 +347,6 @@
 </head>
 <body>
 
-    <!-- ================= ЭКРАН ВВОДА КЛЮЧА ================= -->
     <div class="container" id="auth-screen">
         <h1>Secure Access</h1>
         <div class="subtitle">Введите ваш персональный ключ.<br>Сворачивать вкладку можно, при обновлении (F5) — ключ сгорит.</div>
@@ -359,17 +356,15 @@
         
         <div class="error" id="error-msg">Неверный ключ или он уже использован</div>
         <div class="loading" id="loading-msg">Проверка базы данных...</div>
-  </div>
-
-      <!-- ================= ЭКРАН С КОНТЕНТОМ ================= -->
-    <div class="container hidden" id="content-screen">
+    </div>
+        <div class="container hidden" id="content-screen">
         <h1 style="color: var(--green);">Доступ открыт</h1>
         <div class="subtitle">Премиум-пакет: Конфиг Toose + Максимальный FPS</div>
         
         <div class="tabs">
             <button class="t-btn active" onclick="switchTab('cfg', this)">Конфиг & FPS</button>
             <button class="t-btn" onclick="switchTab('ping', this)">Пинг</button>
-            <button class="t-btn" onclick="switchTab('win', this)">Windows</button>
+            <button class="t-btn" onclick="switchTab('win', this)">Windows & Tweaks</button>
             <button class="t-btn" onclick="switchTab('hard', this)">Хардкор</button>
         </div>
 
@@ -504,8 +499,20 @@
             </div>
         </div>
 
-        <!-- ВКЛАДКА 3: WINDOWS -->
+        <!-- ВКЛАДКА 3: WINDOWS & TWEAKS -->
         <div id="tab-win" class="tab-c">
+            <!-- НОВАЯ КАРТОЧКА С EXM TWEAKS -->
+            <div class="card c-purple">
+                <div class="title">🔥 EXM Premium Utility (.bat)</div>
+                <div class="text" style="margin-bottom: 15px;">
+                    Мощнейший автоматический твикер Windows. Включает в себя настройки BCDEDIT, отключение телеметрии, правильную настройку питания и сети.
+                </div>
+                <a href="EXM_Premium_Tweaks.bat" download class="dl-btn dl-btn-purple">📥 Скачать EXM_Premium_Tweaks.bat</a>
+                <div class="text" style="font-size: 13px; color: var(--orange); margin-top: 15px; background: rgba(255,170,0,0.1); padding: 12px; border-radius: 8px;">
+                    ⚠️ Антивирус может ругаться на изменение реестра (это нормально). <b>ОБЯЗАТЕЛЬНО</b> создайте точку восстановления перед запуском! Запускать от имени Администратора.
+                </div>
+            </div>
+
             <div class="card c-green">
                 <div class="title">1. Визуальные эффекты</div>
                 <div class="step">
@@ -621,14 +628,12 @@
         </div>
     </div>
 
-    <!-- ЭКРАН БЛОКИРОВКИ -->
     <div id="lock" class="hidden">
         <h2>Доступ заблокирован</h2>
         <p id="lock-reason">Ключ сгорел.</p>
         <button class="r-btn" onclick="location.reload()">Понятно</button>
     </div>
 
-    <!-- ЛОГИКА (JS) -->
     <script>
         const STATE_STORAGE = "toose_secure_state";
 
@@ -726,4 +731,4 @@
         };
     </script>
 </body>
-                      </html>
+</html>
