@@ -81,6 +81,17 @@
         .error { color: #ff4444; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
         .loading { color: #ffaa00; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
         
+        /* ВКЛАДКИ (ТАБЫ) */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn {
+            flex: 1; padding: 12px 5px; background: #222; color: #aaa; border: 1px solid #333;
+            border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; text-transform: uppercase;
+            transition: 0.2s; text-align: center;
+        }
+        .tab-btn.active { background: #00e5ff; color: #000; border-color: #00e5ff; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
         /* Стили для карточек */
         .setting-card { background: #1c1c1c; border-radius: 10px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #00e5ff; }
         .setting-title { color: #00e5ff; font-weight: bold; font-size: 14px; margin-bottom: 8px; text-transform: uppercase; }
@@ -90,6 +101,10 @@
         /* Карточка для оптимизации (зеленая) */
         .optimization-card { border-left: 4px solid #00ff88; }
         .optimization-card .setting-title { color: #00ff88; }
+
+        /* Карточка для пинга (оранжевая) */
+        .ping-card { border-left: 4px solid #ffaa00; }
+        .ping-card .setting-title { color: #ffaa00; }
 
         /* Кнопки скачивания */
         .download-btn {
@@ -132,72 +147,138 @@
         <h1 style="color: #00ff88;">Доступ разрешен</h1>
         <div class="subtitle">Премиум-пакет: Конфиг + Оптимизация</div>
         
-        <div id="dynamic-content">
-            
-            <!-- БЛОК ОПТИМИЗАЦИИ -->
-            <div class="setting-card optimization-card">
-                <div class="setting-title">⚡ Turbo FPS Оптимизация (Файлы)</div>
-                <div class="setting-text" style="margin-bottom: 15px;">
-                    Скачай файлы и закинь их в папку <b>...\FortniteGame\Saved\Config\WindowsClient\</b><br>
-                    <i>(Сделай копию старых файлов перед заменой!)</i>
+        <!-- НАВИГАЦИЯ ПО ВКЛАДКАМ -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('config', this)">⚙️ Конфиг & FPS</button>
+            <button class="tab-btn" onclick="switchTab('ping', this)">📡 Понижение пинга</button>
+        </div>
+
+        <!-- ВКЛАДКА 1: КОНФИГ И FPS -->
+        <div id="tab-config" class="tab-content active">
+            <div id="dynamic-content">
+                <!-- БЛОК ОПТИМИЗАЦИИ -->
+                <div class="setting-card optimization-card">
+                    <div class="setting-title">⚡ Turbo FPS Оптимизация (Файлы)</div>
+                    <div class="setting-text" style="margin-bottom: 15px;">
+                        Скачай файлы и закинь их в папку <b>...\FortniteGame\Saved\Config\WindowsClient\</b><br>
+                        <i>(Сделай копию старых файлов перед заменой!)</i>
+                    </div>
+                    <a href="GameUserSettings.ini" download class="download-btn">📥 Скачать GameUserSettings.ini</a>
+                    <a href="Engine.ini" download class="download-btn download-btn-alt">📥 Скачать Engine.ini (Глубокая очистка)</a>
+                    <div class="setting-text" style="font-size: 12px; color: #ffaa00; margin-top: 10px;">
+                        ⚠️ После замены файлов нажми на них ПКМ -> Свойства -> поставь галочку <b>«Только для чтения»</b>, чтобы игра их не сбросила.
+                    </div>
                 </div>
-                <a href="GameUserSettings.ini" download class="download-btn">📥 Скачать GameUserSettings.ini</a>
-                <a href="Engine.ini" download class="download-btn download-btn-alt">📥 Скачать Engine.ini (Глубокая очистка)</a>
-                <div class="setting-text" style="font-size: 12px; color: #ffaa00; margin-top: 10px;">
-                    ⚠️ После замены файлов нажми на них ПКМ -> Свойства -> поставь галочку <b>«Только для чтения»</b>, чтобы игра их не сбросила.
+
+                <!-- НАСТРОЙКИ ВИДЕОКАРТЫ -->
+                <div class="setting-card optimization-card">
+                    <div class="setting-title">🎮 Настройки драйвера NVIDIA</div>
+                    <div class="setting-text">
+                        <b>Low Latency Mode:</b> Ultra (Ультра)<br>
+                        <b>Режим управления питанием:</b> Предпочтителен максимальный режим<br>
+                        <b>Вертикальная синхронизация:</b> Выкл.<br>
+                        <b>NVIDIA Reflex в игре:</b> On + Boost
+                    </div>
                 </div>
+
+                <!-- ПАРАМЕТРЫ ЗАПУСКА -->
+                <div class="setting-card optimization-card">
+                    <div class="setting-title">🚀 Параметры запуска (Epic Games)</div>
+                    <div class="setting-text">
+                        В настройках игры (Epic Games Launcher) добавь эти команды:<br><br>
+                        <code style="background: #000; padding: 5px; border-radius: 5px; display: block; word-wrap: break-word;">
+                            -high -USEALLAVAILABLECORES -dx11
+                        </code>
+                    </div>
+                </div>
+
+                <!-- КОНФИГ TOOSE -->
+                <div style="text-align: center; margin: 30px 0 20px 0; border-bottom: 1px solid #333; padding-bottom: 10px;">
+                    <h2 style="color: #00e5ff; margin: 0;">Конфиг Toose</h2>
+                </div>
+
+                <div class="setting-card">
+                    <div class="setting-title">🖱️ Чувствительность (Sensitivity)</div>
+                    <div class="setting-text">
+                        <b>DPI:</b> 800<br><b>X-ось / Y-ось:</b> 8.0% / 8.0%<br><b>Чувствительность прицеливания (ADS):</b> 45.0%<br><b>Чувствительность в оптике (Scope):</b> 48.7%<br><b>eDPI:</b> 64
+                    </div>
+                </div>
+                <div class="setting-card">
+                    <div class="setting-title">⌨️ Бинды (Клавиши)</div>
+                    <div class="setting-text">
+                        <b>Стена (Wall):</b> Q<br><b>Пол (Floor):</b> L-Alt<br><b>Лестница (Stairs):</b> C<br><b>Крыша (Roof):</b> T<br><b>Ловушка (Trap):</b> ~<br><b>Редактировать (Edit):</b> F<br><b>Вращать (Rotate):</b> R<br><b>Прыжок (Jump):</b> Space<br><b>Присед (Crouch):</b> L-Ctrl
+                    </div>
+                </div>
+                <div class="setting-card">
+                    <div class="setting-title">⚙️ Строительство и Графика</div>
+                    <div class="setting-text">
+                        <b>Turbo Building:</b> Вкл.<br><b>Confirm Edit on Release:</b> Выкл. (макрос)<br><b>Режим рендеринга:</b> Performance Mode<br><b>Разрешение:</b> 1920x1080<br><b>Лимит FPS:</b> 360<br><b>Сглаживание/Тени:</b> Выкл.<br><b>Дальтоник:</b> Tritanope (10)
+                    </div>
+                </div>
+                <div class="setting-card">
+                    <div class="setting-title">🎧 Девайсы и Периферия</div>
+                    <div class="setting-text">
+                        <b>Мышь:</b> Pulsar X2 Mini<br><b>Клавиатура:</b> SteelSeries Apex Pro TKL<br><b>Монитор:</b> Acer Predator XN3 (144 Гц)<br><b>Наушники:</b> Sennheiser Game Zero
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 2: ПОНИЖЕНИЕ ПИНГА -->
+        <div id="tab-ping" class="tab-content">
+            <div class="setting-card ping-card">
+                <div class="setting-title">1. Интернет-провайдер</div>
+                <div class="setting-text">Огромное значение на качество интернет-подключения играет ваш провайдер. У соседа пинг может быть в десятки раз ниже на том же сервере. Поинтересуйтесь у знакомых, попробуйте запустить игру на их ПК. При необходимости примите решение о смене провайдера.</div>
             </div>
 
-            <!-- НАСТРОЙКИ ВИДЕОКАРТЫ -->
-            <div class="setting-card optimization-card">
-                <div class="setting-title">🎮 Настройки драйвера NVIDIA</div>
-                <div class="setting-text">
-                    <b>Low Latency Mode:</b> Ultra (Ультра)<br>
-                    <b>Режим управления питанием:</b> Предпочтителен максимальный режим<br>
-                    <b>Вертикальная синхронизация:</b> Выкл.<br>
-                    <b>NVIDIA Reflex в игре:</b> On + Boost
-                </div>
+            <div class="setting-card ping-card">
+                <div class="setting-title">2. Вид подключения</div>
+                <div class="setting-text">3G-модем проигрывает проводному подключению. Оптоволокно обеспечивает лучшие показатели задержки. <br><b>Важно о роутере:</b> недорогие модели могут не справляться с нагрузкой. Попробуйте подключить сетевой кабель напрямую к ПК, минуя роутер.</div>
             </div>
 
-            <!-- ПАРАМЕТРЫ ЗАПУСКА -->
-            <div class="setting-card optimization-card">
-                <div class="setting-title">🚀 Параметры запуска (Epic Games)</div>
-                <div class="setting-text">
-                    В настройках игры (Epic Games Launcher) добавь эти команды:<br><br>
-                    <code style="background: #000; padding: 5px; border-radius: 5px; display: block; word-wrap: break-word;">
-                        -high -USEALLAVAILABLECORES -dx11
-                    </code>
-                </div>
+            <div class="setting-card ping-card">
+                <div class="setting-title">3. Удалённость сервера с игрой</div>
+                <div class="setting-text">Чем дальше сервер, тем выше пинг. Попробуйте перейти на другой сервер (иногда пинг снижается в разы) или сменить сервер целым кланом.</div>
             </div>
 
-            <!-- КОНФИГ TOOSE -->
-            <div style="text-align: center; margin: 30px 0 20px 0; border-bottom: 1px solid #333; padding-bottom: 10px;">
-                <h2 style="color: #00e5ff; margin: 0;">Конфиг Toose</h2>
+            <div class="setting-card ping-card">
+                <div class="setting-title">4. Скорость подключения (тариф)</div>
+                <div class="setting-text"><b>Миф:</b> чем выше скорость, тем ниже пинг. На самом деле скорость — это объем данных (Мбит/с), а пинг — время ответа сервера. Если скорости не хватает, появляются тормоза, но они не связаны напрямую с пингом.</div>
             </div>
 
-            <div class="setting-card">
-                <div class="setting-title">🖱️ Чувствительность (Sensitivity)</div>
-                <div class="setting-text">
-                    <b>DPI:</b> 800<br><b>X-ось / Y-ось:</b> 8.0% / 8.0%<br><b>Чувствительность прицеливания (ADS):</b> 45.0%<br><b>Чувствительность в оптике (Scope):</b> 48.7%<br><b>eDPI:</b> 64
-                </div>
+            <div class="setting-card ping-card">
+                <div class="setting-title">5. Загруженность интернет-канала</div>
+                <div class="setting-text">Если параллельно вы что-то скачиваете (Windows, uTorrent, другие ПК в сети), пинг вырастет. Проверьте: откройте Диспетчер задач (Ctrl+Shift+Esc) и отсортируйте процессы по колонке «Сеть». Также канал может быть перегружен у самого провайдера вечером.</div>
             </div>
-            <div class="setting-card">
-                <div class="setting-title">⌨️ Бинды (Клавиши)</div>
-                <div class="setting-text">
-                    <b>Стена (Wall):</b> Q<br><b>Пол (Floor):</b> L-Alt<br><b>Лестница (Stairs):</b> C<br><b>Крыша (Roof):</b> T<br><b>Ловушка (Trap):</b> ~<br><b>Редактировать (Edit):</b> F<br><b>Вращать (Rotate):</b> R<br><b>Прыжок (Jump):</b> Space<br><b>Присед (Crouch):</b> L-Ctrl
-                </div>
+
+            <div class="setting-card ping-card">
+                <div class="setting-title">6. Проблема с драйвером на сетевую карту</div>
+                <div class="setting-text">Неправильный драйвер сильно ухудшает работу адаптера. Обновите драйвер через Диспетчер устройств (ПКМ → Обновить драйвер) или скачайте с сайта производителя (Realtek, Intel и др.).</div>
             </div>
-            <div class="setting-card">
-                <div class="setting-title">⚙️ Строительство и Графика</div>
-                <div class="setting-text">
-                    <b>Turbo Building:</b> Вкл.<br><b>Confirm Edit on Release:</b> Выкл. (макрос)<br><b>Режим рендеринга:</b> Performance Mode<br><b>Разрешение:</b> 1920x1080<br><b>Лимит FPS:</b> 360<br><b>Сглаживание/Тени:</b> Выкл.<br><b>Дальтоник:</b> Tritanope (10)
-                </div>
+
+            <div class="setting-card ping-card">
+                <div class="setting-title">7. Загруженность компьютера</div>
+                <div class="setting-text">Тормоза могут быть вызваны не пингом, а высокой нагрузкой на процессор, диск или ОЗУ. Проведите диагностику и оптимизацию Windows.</div>
             </div>
-            <div class="setting-card">
-                <div class="setting-title">🎧 Девайсы и Периферия</div>
-                <div class="setting-text">
-                    <b>Мышь:</b> Pulsar X2 Mini<br><b>Клавиатура:</b> SteelSeries Apex Pro TKL<br><b>Монитор:</b> Acer Predator XN3 (144 Гц)<br><b>Наушники:</b> Sennheiser Game Zero
-                </div>
+
+            <div class="setting-card ping-card">
+                <div class="setting-title">8. Планировщик пакетов QoS</div>
+                <div class="setting-text">Windows резервирует до 10–20% канала. Отключите это: Нажмите <b>Win + R</b>, введите <b>gpedit.msc</b>. Перейдите в: Конфигурация компьютера → Административные шаблоны → Сеть → Планировщик пакетов QoS. Включите параметр и установите значение <b>0</b>. Перезагрузите ПК.</div>
+            </div>
+
+            <div class="setting-card ping-card">
+                <div class="setting-title">8.1 Скрипт Leatrix Latency Fix</div>
+                <div class="setting-text">Скрипт убирает задержку ответа системы на обработку пакетов. Скачайте скрипт (Leatrix Latency Fix), запустите от имени администратора. Если появится предложение <b>Install</b> — установите и перезагрузите ПК.</div>
+            </div>
+
+            <div class="setting-card ping-card">
+                <div class="setting-title">9. Брандмауэр и антивирусы</div>
+                <div class="setting-text">Антивирус может проверять трафик игры, вызывая задержки. Внесите игру в список доверенных приложений или на время игры включайте «Игровой режим».</div>
+            </div>
+
+            <div class="setting-card ping-card">
+                <div class="setting-title">10. Специальные утилиты</div>
+                <div class="setting-text">Программы, которые задают максимальный приоритет игре, освобождают ОЗУ и закрывают фоновые процессы (например, Razer Cortex, ISLC).</div>
             </div>
         </div>
     </div>
@@ -210,6 +291,18 @@
 
     <script>
         const STATE_STORAGE = "toose_secure_state";
+
+        // ЛОГИКА ПЕРЕКЛЮЧЕНИЯ ВКЛАДОК
+        function switchTab(tabId, btnElement) {
+            // Скрываем все вкладки
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Убираем активный класс со всех кнопок
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            // Показываем нужную вкладку и делаем кнопку активной
+            document.getElementById('tab-' + tabId).classList.add('active');
+            btnElement.classList.add('active');
+        }
 
         window.onload = function() {
             let state = localStorage.getItem(STATE_STORAGE);
@@ -269,28 +362,4 @@
         }
         function unblurContent() {
             if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
-                document.getElementById('content-screen').classList.remove('blur-protection');
-            }
-        }
-
-        document.addEventListener('visibilitychange', function() {
-            if (document.hidden) { blurContent(); } 
-            else { unblurContent(); }
-        });
-        window.addEventListener('blur', blurContent);
-        window.addEventListener('focus', unblurContent);
-
-        window.addEventListener('beforeunload', function () {
-            if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
-                localStorage.setItem(STATE_STORAGE, 'burned');
-            }
-        });
-
-        document.addEventListener('contextmenu', event => event.preventDefault());
-        document.addEventListener('copy', event => { event.preventDefault(); alert('Копирование заблокировано!'); });
-        document.onkeydown = function(e) {
-            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) { return false; }
-        };
-    </script>
-</body>
-</html>
+         
