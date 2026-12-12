@@ -81,20 +81,28 @@
         .error { color: #ff4444; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
         .loading { color: #ffaa00; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
         
-        /* Карточки с настройками */
+        /* Стили для карточек */
         .setting-card { background: #1c1c1c; border-radius: 10px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #00e5ff; }
         .setting-title { color: #00e5ff; font-weight: bold; font-size: 14px; margin-bottom: 8px; text-transform: uppercase; }
         .setting-text { font-size: 14px; line-height: 1.6; color: #ccc; }
         .setting-text b { color: #fff; }
 
-        /* Кнопка скачивания файла */
+        /* Карточка для оптимизации (зеленая) */
+        .optimization-card { border-left: 4px solid #00ff88; }
+        .optimization-card .setting-title { color: #00ff88; }
+
+        /* Кнопки скачивания */
         .download-btn {
             display: block; width: 100%; text-align: center; background: #00ff88; color: #000;
             text-decoration: none; padding: 15px; border-radius: 10px; font-weight: 900;
-            font-size: 16px; text-transform: uppercase; margin-top: 20px; margin-bottom: 10px;
+            font-size: 16px; text-transform: uppercase; margin-bottom: 10px;
             box-sizing: border-box; border: none; cursor: pointer;
         }
         .download-btn:active { background: #00cc6a; }
+        .download-btn-alt {
+            background: transparent; border: 2px solid #00ff88; color: #00ff88;
+        }
+        .download-btn-alt:active { background: #00ff88; color: #000; }
         
         /* Защита от скриншотов */
         .blur-protection { filter: blur(20px) grayscale(100%); pointer-events: none; }
@@ -122,11 +130,50 @@
 
     <div class="container hidden" id="content-screen">
         <h1 style="color: #00ff88;">Доступ разрешен</h1>
-        <div class="subtitle">Конфиг Toose + Файл оптимизации</div>
+        <div class="subtitle">Премиум-пакет: Конфиг + Оптимизация</div>
         
         <div id="dynamic-content">
-            <!-- Кнопка скачивания файла -->
-            <a href="GameUserSettings.ini" download class="download-btn">📥 Скачать GameUserSettings.ini</a>
+            
+            <!-- БЛОК ОПТИМИЗАЦИИ -->
+            <div class="setting-card optimization-card">
+                <div class="setting-title">⚡ Turbo FPS Оптимизация (Файлы)</div>
+                <div class="setting-text" style="margin-bottom: 15px;">
+                    Скачай файлы и закинь их в папку <b>...\FortniteGame\Saved\Config\WindowsClient\</b><br>
+                    <i>(Сделай копию старых файлов перед заменой!)</i>
+                </div>
+                <a href="GameUserSettings.ini" download class="download-btn">📥 Скачать GameUserSettings.ini</a>
+                <a href="Engine.ini" download class="download-btn download-btn-alt">📥 Скачать Engine.ini (Глубокая очистка)</a>
+                <div class="setting-text" style="font-size: 12px; color: #ffaa00; margin-top: 10px;">
+                    ⚠️ После замены файлов нажми на них ПКМ -> Свойства -> поставь галочку <b>«Только для чтения»</b>, чтобы игра их не сбросила.
+                </div>
+            </div>
+
+            <!-- НАСТРОЙКИ ВИДЕОКАРТЫ -->
+            <div class="setting-card optimization-card">
+                <div class="setting-title">🎮 Настройки драйвера NVIDIA</div>
+                <div class="setting-text">
+                    <b>Low Latency Mode:</b> Ultra (Ультра)<br>
+                    <b>Режим управления питанием:</b> Предпочтителен максимальный режим<br>
+                    <b>Вертикальная синхронизация:</b> Выкл.<br>
+                    <b>NVIDIA Reflex в игре:</b> On + Boost
+                </div>
+            </div>
+
+            <!-- ПАРАМЕТРЫ ЗАПУСКА -->
+            <div class="setting-card optimization-card">
+                <div class="setting-title">🚀 Параметры запуска (Epic Games)</div>
+                <div class="setting-text">
+                    В настройках игры (Epic Games Launcher) добавь эти команды:<br><br>
+                    <code style="background: #000; padding: 5px; border-radius: 5px; display: block; word-wrap: break-word;">
+                        -high -USEALLAVAILABLECORES -dx11
+                    </code>
+                </div>
+            </div>
+
+            <!-- КОНФИГ TOOSE -->
+            <div style="text-align: center; margin: 30px 0 20px 0; border-bottom: 1px solid #333; padding-bottom: 10px;">
+                <h2 style="color: #00e5ff; margin: 0;">Конфиг Toose</h2>
+            </div>
 
             <div class="setting-card">
                 <div class="setting-title">🖱️ Чувствительность (Sensitivity)</div>
@@ -141,21 +188,9 @@
                 </div>
             </div>
             <div class="setting-card">
-                <div class="setting-title">⚙️ Настройки строительства</div>
+                <div class="setting-title">⚙️ Строительство и Графика</div>
                 <div class="setting-text">
-                    <b>Turbo Building:</b> Вкл.<br><b>Confirm Edit on Release:</b> Выкл. (макрос)<br><b>Disable Pre-Edit:</b> Вкл.
-                </div>
-            </div>
-            <div class="setting-card">
-                <div class="setting-title">🖥️ Видео и Графика (Performance Mode)</div>
-                <div class="setting-text">
-                    <b>Режим рендеринга:</b> Performance Mode<br><b>Режим окна:</b> Полноэкранный<br><b>Разрешение:</b> 1920x1080<br><b>Лимит FPS:</b> 360<br><b>Масштаб HUD:</b> 80%<br><b>Яркость:</b> 100%<br><b>Режим для дальтоников:</b> Tritanope (10)
-                </div>
-            </div>
-            <div class="setting-card">
-                <div class="setting-title">⚙️ Качество графики</div>
-                <div class="setting-text">
-                    <b>Сглаживание:</b> Выкл.<br><b>Тени:</b> Выкл.<br><b>Дальность прорисовки:</b> Ближняя<br><b>Текстуры:</b> Низкие<br><b>Эффекты:</b> Низкие<br><b>Постобработка:</b> Низкая
+                    <b>Turbo Building:</b> Вкл.<br><b>Confirm Edit on Release:</b> Выкл. (макрос)<br><b>Режим рендеринга:</b> Performance Mode<br><b>Разрешение:</b> 1920x1080<br><b>Лимит FPS:</b> 360<br><b>Сглаживание/Тени:</b> Выкл.<br><b>Дальтоник:</b> Tritanope (10)
                 </div>
             </div>
             <div class="setting-card">
