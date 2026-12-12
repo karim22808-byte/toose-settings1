@@ -81,10 +81,22 @@
         .error { color: #ff4444; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
         .loading { color: #ffaa00; text-align: center; font-size: 14px; margin-top: 10px; font-weight: bold; display: none; }
         
+        /* Карточки с настройками */
         .setting-card { background: #1c1c1c; border-radius: 10px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #00e5ff; }
         .setting-title { color: #00e5ff; font-weight: bold; font-size: 14px; margin-bottom: 8px; text-transform: uppercase; }
         .setting-text { font-size: 14px; line-height: 1.6; color: #ccc; }
         .setting-text b { color: #fff; }
+
+        /* Кнопка скачивания файла */
+        .download-btn {
+            display: block; width: 100%; text-align: center; background: #00ff88; color: #000;
+            text-decoration: none; padding: 15px; border-radius: 10px; font-weight: 900;
+            font-size: 16px; text-transform: uppercase; margin-top: 20px; margin-bottom: 10px;
+            box-sizing: border-box; border: none; cursor: pointer;
+        }
+        .download-btn:active { background: #00cc6a; }
+        
+        /* Защита от скриншотов */
         .blur-protection { filter: blur(20px) grayscale(100%); pointer-events: none; }
         
         #lock-screen {
@@ -110,9 +122,12 @@
 
     <div class="container hidden" id="content-screen">
         <h1 style="color: #00ff88;">Доступ разрешен</h1>
-        <div class="subtitle">Конфиг Toose. Скриншоты заблокированы.</div>
+        <div class="subtitle">Конфиг Toose + Файл оптимизации</div>
         
         <div id="dynamic-content">
+            <!-- Кнопка скачивания файла -->
+            <a href="GameUserSettings.ini" download class="download-btn">📥 Скачать GameUserSettings.ini</a>
+
             <div class="setting-card">
                 <div class="setting-title">🖱️ Чувствительность (Sensitivity)</div>
                 <div class="setting-text">
