@@ -37,7 +37,6 @@
             try {
                 const keyRef = ref(db, 'keys/' + inputKey);
                 const snapshot = await get(keyRef);
-                
                 if (snapshot.exists() && snapshot.val() === 'active') {
                     await set(keyRef, 'used'); 
                     sendTelegramAlert(inputKey);
@@ -501,7 +500,17 @@
 
         <!-- ВКЛАДКА 3: WINDOWS & TWEAKS -->
         <div id="tab-win" class="tab-c">
-            <!-- НОВАЯ КАРТОЧКА С EXM TWEAKS -->
+            <div class="card c-purple">
+                <div class="title">🔥 SKV1NN Optimizer (.msi)</div>
+                <div class="text" style="margin-bottom: 15px;">
+                    Установщик оптимизаций от фортнайт-ютубера skv1nn. Включает твики реестра, настройки питания, сети и параметры запуска для максимального FPS.
+                </div>
+                <a href="SKV1NN-Setup-x64.msi" download class="dl-btn dl-btn-purple">📥 Скачать SKV1NN-Setup-x64.msi</a>
+                <div class="text" style="font-size: 13px; color: var(--orange); margin-top: 15px; background: rgba(255,170,0,0.1); padding: 12px; border-radius: 8px;">
+                    ⚠️ <b>ОБЯЗАТЕЛЬНО</b> создайте точку восстановления Windows перед запуском! Файл от стороннего автора — проверьте на VirusTotal. Запускать от имени Администратора.
+                </div>
+            </div>
+
             <div class="card c-purple">
                 <div class="title">🔥 EXM Premium Utility (.bat)</div>
                 <div class="text" style="margin-bottom: 15px;">
@@ -551,7 +560,8 @@
                 <div class="step">
                     <span class="hl">Шаг 1:</span> <b>sysdm.cpl</b> -> «Дополнительно» -> Виртуальная память -> Изменить.<br>
                     <span class="hl">Шаг 2:</span> Уберите галочку «Автоматически».<br>
-                    <span class="hl">Шаг 3:</span> Укажите размер (например, 16000 МБ) -> нажмите «Задать».
+                    <span class="hl">Шаг 3:</span> Поставьте <b>8192 МБ (8 ГБ)</b> на системный диск -> «Задать».<br>
+                    <b>Важно:</b> даже если у вас 32+ ГБ ОЗУ, файл подкачки всё равно нужен — минимум 2–4 ГБ.
                 </div>
             </div>
             
@@ -584,45 +594,76 @@
         <!-- ВКЛАДКА 4: ХАРДКОР -->
         <div id="tab-hard" class="tab-c">
             <div class="card c-purple">
-                <div class="title">1. BIOS и CPU</div>
+                <div class="title">1. Файл подкачки (Обязательно!)</div>
                 <div class="step">
-                    В BIOS отключите энергосбережение процессора (EIST, C-States, AMD Cool'n'Quiet) для стабильной частоты.<br>
-                    Отключите встроенные устройства (On-board audio/video, 1394 controller, Secondary LAN), если не используете их.
+                    Поставьте на системный диск <b>8192 МБ (8 ГБ)</b>. Даже если у вас 32+ ГБ ОЗУ, файл подкачки обязательно должен быть — хотя бы 2–4 ГБ минимум. Без него возможны микрофризы и вылеты.
                 </div>
             </div>
-            
+
             <div class="card c-purple">
-                <div class="title">2. CCleaner</div>
-                <div class="text">Очистка реестра и временных файлов. Удаление мусора ускоряет работу системы.</div>
-            </div>
-            
-            <div class="card c-purple">
-                <div class="title">3. AusLogics Disk Defrag</div>
+                <div class="title">2. Настройка BIOS</div>
+                <div class="text">⚠️ Для продвинутых. Если не уверены — пропустите раздел. Всё на ваш страх и риск.</div>
                 <div class="step">
-                    <span class="hl">Шаг 1:</span> Запустите программу, выберите диск.<br>
-                    <span class="hl">Шаг 2:</span> Нажмите «Анализ», затем «Дефрагментация» (для HDD) или «Оптимизация» (для SSD).
+                    <span class="hl">1. EIST, C-States и др.:</span> Энергосберегающие функции выключаем — они динамически меняют частоту процессора и режут производительность.<br>
+                    <span class="hl">2. Execute Disable Bit:</span> Выключаем.<br>
+                    <span class="hl">3. Intel Virtualization Technology:</span> Виртуализация не нужна на игровом ПК (если не используете VirtualBox и т.п.).<br>
+                    <span class="hl">4. 1394 Controller:</span> Выключаем.<br>
+                    <span class="hl">5. On-board Audio:</span> Отключить, если есть отдельная звуковая карта. Если отдельной нет — НЕ ТРОГАЙТЕ!<br>
+                    <span class="hl">6. On-board Video:</span> Выключаем, если есть дискретная видеокарта. Если вывод картинки со встроенного ядра — НЕ ТРОГАЙТЕ!<br>
+                    <span class="hl">7. Secondary LAN:</span> Если две встроенные сетевухи — одну можно отключить (снижает инпут лаг).
                 </div>
             </div>
-            
+
             <div class="card c-purple">
-                <div class="title">4. AusLogics Registry Cleaner</div>
+                <div class="title">3. Разгон (Overclocking)</div>
+                <div class="text">Не для новичков. Для процессоров Intel с индексом K (например, 4690K) достаточно в BIOS найти опцию <b>CPU Ratio</b> и выставить значение. CPU Ratio × BCLK = частота (например, 45 × 100 = 4500 МГц).</div>
                 <div class="step">
-                    <span class="hl">Шаг 1:</span> Нажмите «Scan Now».<br>
-                    <span class="hl">Шаг 2:</span> Нажмите «Resolve», чтобы исправить ошибки реестра.
+                    Большинство плат сами повышают напряжение. Но не беритесь за разгон с боксовым кулером Intel — нужен нормальный башенный кулер. После разгона обязательно мониторьте температуру: RealTemp, AIDA64, MSI Afterburner.
                 </div>
             </div>
-            
+
             <div class="card c-purple">
-                <div class="title">5. QUICK CPU</div>
-                <div class="text">Утилита для управления приоритетами процессов и отключения лишних служб.</div>
-            </div>
-            
-            <div class="card c-purple">
-                <div class="title">6. Киберспортивное разрешение (4:3)</div>
+                <div class="title">4. Киберспортивное разрешение 4:3</div>
+                <div class="text">Для CS:GO, Valorant, PUBG, Warface, RUST, WoT и других игр, где важно FPS:</div>
                 <div class="step">
-                    <span class="hl">Шаг 1:</span> Создайте кастомное разрешение в панели NVIDIA (например, 1440x1080).<br>
-                    <span class="hl">Шаг 2:</span> В настройках игры выберите его.<br>
-                    <span class="hl">Шаг 3:</span> Включите «Растянуть на весь экран» в панели NVIDIA (Настройка масштабирования -> На весь экран).
+                    <span class="hl">Разрешение:</span> <b>1280x960 (4:3)</b><br>
+                    <span class="hl">Графика:</span> ВСЕ настройки на минимум<br>
+                    <span class="hl">NVIDIA:</span> Каждую настройку выставить на максимальную производительность.
+                </div>
+                <div class="step">
+                    <b>Плюсы 4:3:</b> Модели игроков визуально шире, легче целиться; мышь быстрее двигается вбок; выше FPS.<br>
+                    <b>Минусы 4:3:</b> Обрезается обзор по бокам (FOV меньше, чем на 16:9).<br>
+                    <b>Почему про играют на 4:3:</b> привычка с CS 1.6. Каждый должен играть на том, что ему удобнее.
+                </div>
+            </div>
+
+            <div class="card c-purple">
+                <div class="title">5. Панель NVIDIA</div>
+                <div class="step">
+                    Открой Панель управления NVIDIA -> Управление параметрами 3D. Для всех игр:<br>
+                    • <b>Режим управления электропитанием:</b> Предпочтителен максимальный режим производительности<br>
+                    • <b>Вертикальная синхронизация:</b> Выкл.<br>
+                    • <b>Low Latency Mode:</b> Ultra<br>
+                    • <b>Потоковая оптимизация:</b> Выкл.<br>
+                    • <b>Сглаживание:</b> Выкл.
+                </div>
+            </div>
+
+            <div class="card c-purple">
+                <div class="title">6. Утилиты для очистки</div>
+                <div class="step">
+                    <span class="hl">CCleaner:</span> Очистка реестра и временных файлов.<br>
+                    <span class="hl">AusLogics Disk Defrag:</span> Дефрагментация HDD или оптимизация SSD.<br>
+                    <span class="hl">AusLogics Registry Cleaner:</span> Исправление ошибок реестра.<br>
+                    <span class="hl">QUICK CPU:</span> Управление приоритетами процессов и отключение лишних служб.
+                </div>
+            </div>
+
+            <div class="card c-purple">
+                <div class="title">7. Обязательные процедуры</div>
+                <div class="step">
+                    <span class="hl">Физическая чистка ПК:</span> каждые 4–6 месяцев (пыль = перегрев = троттлинг = просадка FPS).<br>
+                    <span class="hl">Проверка на вирусы:</span> каждую неделю. Вирусы и майнеры незаметно съедают ресурсы и режут производительность.
                 </div>
             </div>
         </div>
@@ -662,73 +703,4 @@
             if (input === "") return;
 
             errorMsg.style.display = 'none';
-            loadingMsg.style.display = 'block';
-            btn.disabled = true;
-            btn.innerText = "Проверка...";
-
-            const isValid = await window.checkKeyInDB(input);
-
-            if (isValid) {
-                localStorage.setItem(STATE_STORAGE, 'viewing');
-                document.getElementById('auth-screen').classList.add('hidden');
-                document.getElementById('content-screen').classList.remove('hidden');
-            } else {
-                errorMsg.style.display = 'block';
-                loadingMsg.style.display = 'none';
-                btn.disabled = false;
-                btn.innerText = "Разблокировать";
-            }
-        }
-
-        function showLockScreen(reason) {
-            localStorage.setItem(STATE_STORAGE, 'burned'); 
-            const authScreen = document.getElementById('auth-screen');
-            const contentScreen = document.getElementById('content-screen');
-            const lockScreen = document.getElementById('lock');
-            
-            if (authScreen) authScreen.classList.add('hidden');
-            if (contentScreen) contentScreen.classList.add('hidden');
-            if (lockScreen) {
-                lockScreen.classList.remove('hidden');
-                const reasonText = document.getElementById('lock-reason');
-                if (reasonText) reasonText.innerText = reason;
-            }
-        }
-
-        function blurContent() {
-            if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
-                document.getElementById('content-screen').classList.add('blur');
-            }
-        }
-        function unblurContent() {
-            if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
-                document.getElementById('content-screen').classList.remove('blur');
-            }
-        }
-
-        document.addEventListener('visibilitychange', function() {
-            if (document.hidden) { blurContent(); } 
-            else { unblurContent(); }
-        });
-        window.addEventListener('blur', blurContent);
-        window.addEventListener('focus', unblurContent);
-
-        window.addEventListener('beforeunload', function () {
-            if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
-                localStorage.setItem(STATE_STORAGE, 'burned');
-            }
-        });
-
-        document.addEventListener('contextmenu', event => event.preventDefault());
-        document.addEventListener('copy', event => {
-            event.preventDefault();
-            alert('Копирование заблокировано!');
-        });
-        document.onkeydown = function(e) {
-            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
-                return false;
-            }
-        };
-    </script>
-</body>
-</html>
+            loadingMsg.style.display = 
