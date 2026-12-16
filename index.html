@@ -505,9 +505,9 @@
                 <div class="text" style="margin-bottom: 15px;">
                     Установщик оптимизаций от фортнайт-ютубера skv1nn. Включает твики реестра, настройки питания, сети и параметры запуска для максимального FPS.
                 </div>
-                <a href="SKV1NN-Setup-x64.msi" download class="dl-btn dl-btn-purple">📥 Скачать SKV1NN-Setup-x64.msi</a>
+                <a href="https://drive.google.com/file/d/1pt9fmQt_iEEwq74L-_gST6dI-lGBvx7H/view?usp=drivesdk" target="_blank" class="dl-btn dl-btn-purple">📥 Скачать SKV1NN-Setup-x64.msi</a>
                 <div class="text" style="font-size: 13px; color: var(--orange); margin-top: 15px; background: rgba(255,170,0,0.1); padding: 12px; border-radius: 8px;">
-                    ⚠️ <b>ОБЯЗАТЕЛЬНО</b> создайте точку восстановления Windows перед запуском! Файл от стороннего автора — проверьте на VirusTotal. Запускать от имени Администратора.
+                    ⚠️ Файл скачивается через Google Диск. <b>ОБЯЗАТЕЛЬНО</b> создайте точку восстановления Windows перед запуском! Запускать от имени Администратора.
                 </div>
             </div>
 
@@ -702,5 +702,74 @@
 
             if (input === "") return;
 
-            errorMsg.style.display = 'none';
-            loadingMsg.style.display = 
+                        errorMsg.style.display = 'none';
+            loadingMsg.style.display = 'block';
+            btn.disabled = true;
+            btn.innerText = "Проверка...";
+
+            const isValid = await window.checkKeyInDB(input);
+
+            if (isValid) {
+                localStorage.setItem(STATE_STORAGE, 'viewing');
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('content-screen').classList.remove('hidden');
+            } else {
+                errorMsg.style.display = 'block';
+                loadingMsg.style.display = 'none';
+                btn.disabled = false;
+                btn.innerText = "Разблокировать";
+            }
+        }
+
+        function showLockScreen(reason) {
+            localStorage.setItem(STATE_STORAGE, 'burned'); 
+            const authScreen = document.getElementById('auth-screen');
+            const contentScreen = document.getElementById('content-screen');
+            const lockScreen = document.getElementById('lock');
+            
+            if (authScreen) authScreen.classList.add('hidden');
+            if (contentScreen) contentScreen.classList.add('hidden');
+            if (lockScreen) {
+                lockScreen.classList.remove('hidden');
+                const reasonText = document.getElementById('lock-reason');
+                if (reasonText) reasonText.innerText = reason;
+            }
+        }
+
+        function blurContent() {
+            if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
+                document.getElementById('content-screen').classList.add('blur');
+            }
+        }
+        function unblurContent() {
+            if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
+                document.getElementById('content-screen').classList.remove('blur');
+            }
+        }
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) { blurContent(); } 
+            else { unblurContent(); }
+        });
+        window.addEventListener('blur', blurContent);
+        window.addEventListener('focus', unblurContent);
+
+        window.addEventListener('beforeunload', function () {
+            if (localStorage.getItem(STATE_STORAGE) === 'viewing') {
+                localStorage.setItem(STATE_STORAGE, 'burned');
+            }
+        });
+
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener('copy', event => {
+            event.preventDefault();
+            alert('Копирование заблокировано!');
+        });
+        document.onkeydown = function(e) {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+                return false;
+            }
+        };
+    </script>
+</body>
+</html>
